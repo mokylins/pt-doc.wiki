@@ -34,7 +34,7 @@
 # 签名规则
 - 所有请求参数按照参数名自然排序连接，且参数值使用url编码
 - 参数值为空时不参与签名 
-- 参数名与参数值使用`=`连接
+- 参数名与参数值使用`=`连接,参数值必须使用URL编码，且编码符号必须为大写如：(`/`=`%2F`)
 - 参数之间使用`&`连接
 - 参数字符串尾连接游戏登录token
 - 签名字符串进行`MD5`加密后字符串小写
@@ -43,15 +43,15 @@
 - 请求地址 \
   `https://host//misc/cdn/game/refresh`
 - 请求参数 \
-    `gid=1&uid=3&id=abc&dir=%2fa%2fbc%2f&` \
-    (`/a/bc/` 编码后 `%2fa%2fbc%2f`)
+    `gid=1&uid=3&id=abc&dir=http%3A%2F%2Fa.b.com%2Fclient%2Fupdate%2Fassetsid.txt` \
+    (`http://a.b.com/client/update/assetsid.txt` 编码后 `http%3A%2F%2Fa.b.com%2Fclient%2Fupdate%2Fassetsid.txt`)
 - 签名token \
     `test123`
 - 签名字符串步骤
   * 添加当前系统时间戳
     ```
     //添加time=当前时间戳
-    `gid=1&uid=3&id=abc&dir=%2fa%2fbc%2f&time=1611628437`
+    `gid=1&uid=3&id=abc&dir=http%3A%2F%2Fa.b.com%2Fclient%2Fupdate%2Fassetsid.txt&time=1611628437`
     ```
   * 对请求参数进行分组
     ```
@@ -59,14 +59,14 @@
         gid=1
         uid=3
         id=abc
-        dir=%2fa%2fbc%2f
+        dir=http%3A%2F%2Fa.b.com%2Fclient%2Fupdate%2Fassetsid.txt
         time=1611628437
       ]
     ```
   * 对请求参数进行参数自然排序
     ```
       parames = [
-          dir=%2fa%2fbc%2f
+          dir=http%3A%2F%2Fa.b.com%2Fclient%2Fupdate%2Fassetsid.txt
           gid=1
           id=abc
           time=1611628437
@@ -76,25 +76,25 @@
   * 签名字符串连接
     * 连接请求参数
       ```
-      signStr = "dir=%2fa%2fbc%2f&gid=1&id=abc&time=1611628437&uid=3"
+      signStr = "dir=http%3A%2F%2Fa.b.com%2Fclient%2Fupdate%2Fassetsid.txt&gid=1&id=abc&time=1611628437&uid=3"
       ```
     * 追加签名token
       ```
-      signStr = "dir=%2fa%2fbc%2f&gid=1&id=abc&time=1611628437&uid=3test123"
+      signStr = "dir=http%3A%2F%2Fa.b.com%2Fclient%2Fupdate%2Fassetsid.txt&gid=1&id=abc&time=1611628437&uid=3test123"
       ```
   * MD5加密
     ```
-      sign = MD5("dir=%2fa%2fbc%2f&gid=1&id=abc&time=1611628437&uid=3test123")
-      //sign=0905fc0d0fec485ebac3fe6ea66151a0 
+      sign = MD5("dir=http%3A%2F%2Fa.b.com%2Fclient%2Fupdate%2Fassetsid.txt&gid=1&id=abc&time=1611628437&uid=3test123")
+      //sign=6615bdfc53c7b2675e04df8d01238316 
     ```
   * 拼接请求URL
     ```
     //请求URL
     url = "https://host//misc/cdn/game/refresh"
     //连接请求参数
-    url = "https://host//misc/cdn/game/refresh?gid=1&uid=3&id=abc&dir=%2fa%2fbc%2f&time=1611628437"
+    url = "https://host//misc/cdn/game/refresh?gid=1&uid=3&id=abc&dir=http%3A%2F%2Fa.b.com%2Fclient%2Fupdate%2Fassetsid.txt&time=1611628437"
     //连接签名结果
-    url = "https://host//misc/cdn/game/refresh?gid=1&uid=3&id=abc&dir=%2fa%2fbc%2f&time=1611628437&sign=0905fc0d0fec485ebac3fe6ea66151a0"
+    url = "https://host//misc/cdn/game/refresh?gid=1&uid=3&id=abc&dir=http%3A%2F%2Fa.b.com%2Fclient%2Fupdate%2Fassetsid.txt&time=1611628437&sign=6615bdfc53c7b2675e04df8d01238316"
     //发起GET请求
     ......
     ```
